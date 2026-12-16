@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>泡酒雷达 · 抖音爆款选题看板</title>
+<style>
+:root{
+  --bg:#faf7f2;--surface:#ffffff;--surface-2:#f6f1ea;--border:#eae2d6;
+  --text:#1c1917;--muted:#78716c;--brand:#b45309;--brand-hover:#92400e;--brand-soft:#fef3c7;
+  --amber:#c2410c;--amber-soft:#ffedd5;--rose:#e11d48;--rose-soft:#ffe4e6;
+  --emerald:#047857;--emerald-soft:#d1fae5;
+  --radius:14px;--shadow:0 1px 2px rgba(28,25,23,.04),0 6px 16px rgba(120,83,38,.05);
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 420px at 50% -120px,#f5e8d3 0%,var(--bg) 60%);color:var(--text);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;font-variant-numeric:tabular-nums;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+
+/* Top Bar */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.topbar-inner{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#d97706,#9a3412);color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px;box-shadow:0 3px 10px rgba(180,83,9,.28)}
+.brand h1{margin:0;font-size:18px;letter-spacing:-.2px;display:flex;align-items:center;gap:8px}
+.brand .sub{font-size:12px;color:var(--muted);margin-top:1px}
+.tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:10px;border:1px solid var(--border)}
+.tab{border:0;background:transparent;padding:6px 14px;border-radius:7px;cursor:pointer;font-weight:500;color:var(--muted);transition:.15s}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--surface);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tab .badge{display:inline-block;margin-left:5px;padding:0 6px;border-radius:99px;font-size:11px;background:var(--amber-soft);color:var(--amber);font-weight:600}
+
+/* Main Container */
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 48px}
+
+/* KPI Row */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;cursor:pointer;transition:.15s;box-shadow:var(--shadow);position:relative}
+.kpi:hover{border-color:var(--brand);transform:translateY(-1px)}
+.kpi.active{border-color:var(--brand);background:var(--brand-soft)}
+.kpi-label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.kpi-val{font-size:28px;font-weight:700;line-height:1.3;margin:4px 0 2px;letter-spacing:-.5px}
+.kpi-hint{font-size:12px;color:var(--muted)}
+.kpi.hot .kpi-val{color:var(--amber)}
+.kpi.star .kpi-val{color:var(--brand)}
+
+/* Filter Bar */
+.toolbar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pills{display:flex;gap:4px;flex-wrap:wrap}
+.pill{border:1px solid var(--border);background:var(--surface-2);padding:5px 11px;border-radius:99px;cursor:pointer;font-size:13px;color:var(--muted);transition:.15s}
+.pill:hover{border-color:var(--brand);color:var(--text)}
+.pill.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.search-box{display:flex;gap:6px;flex:1;min-width:220px}
+.search-box input{flex:1;padding:6px 12px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);outline:none}
+.search-box input:focus{border-color:var(--brand);background:#fff}
+.btn{border:1px solid var(--border);background:var(--surface);padding:6px 12px;border-radius:9px;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:5px;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-hover);color:#fff}
+select.btn{padding-right:24px}
+.check-pill{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--muted);cursor:pointer;padding:4px 10px;border-radius:8px;border:1px solid transparent;user-select:none}
+.check-pill:hover{background:var(--surface-2);color:var(--text)}
+.check-pill input{accent-color:var(--brand);margin:0}
+.spacer{flex:1}
+.view-switch{display:flex;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.view-switch button{border:0;background:var(--surface);padding:5px 10px;cursor:pointer;font-size:12px;color:var(--muted)}
+.view-switch button.on{background:var(--brand-soft);color:var(--brand);font-weight:600}
+
+/* Video Card Grid */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.vcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);transition:.15s}
+.vcard:hover{border-color:#b8cfc7}
+.vcard.is-seen{opacity:.68}
+.vcard.is-star{border-color:#f59e0b;box-shadow:0 0 0 1px rgba(245,158,11,.2)}
+.vcard-head{display:flex;gap:12px}
+.thumb{width:76px;height:100px;border-radius:10px;background:linear-gradient(135deg,#fef3c7,#f5e6d3);flex-shrink:0;overflow:hidden;display:grid;place-items:center;color:var(--brand);font-size:24px;position:relative;border:1px solid var(--border)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .hot-tag{position:absolute;top:5px;left:5px;background:linear-gradient(135deg,#f59e0b,#dc2626);color:#fff;font-size:10px;padding:1px 6px;border-radius:5px;font-weight:600;box-shadow:0 2px 6px rgba(220,38,38,.3)}
+.vcard-body{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.vtitle{font-weight:600;font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text)}
+.vtitle:hover{color:var(--brand);text-decoration:underline}
+.vmeta{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag-mini{font-size:11px;padding:1px 6px;border-radius:5px;background:var(--brand-soft);color:var(--brand);font-weight:500}
+.tag-ratio{font-size:11px;padding:1px 6px;border-radius:5px;background:var(--rose-soft);color:var(--rose);font-weight:600}
+.metrics-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--surface-2);border-radius:9px;padding:8px 10px;text-align:center}
+.m-item span{display:block;font-size:11px;color:var(--muted)}
+.m-item strong{font-size:14px;color:var(--text)}
+.m-item.accent strong{color:var(--amber)}
+.vcard-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:6px;border-top:1px solid #f0f3f1}
+.act-btn{border:1px solid var(--border);background:var(--surface);padding:4px 9px;border-radius:7px;font-size:12px;cursor:pointer;color:var(--muted);transition:.15s}
+.act-btn:hover{border-color:var(--brand);color:var(--brand)}
+.act-btn.starred{background:var(--amber-soft);border-color:#f59e0b;color:var(--amber);font-weight:600}
+.act-btn.seen{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+
+/* Table View */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:auto;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:right}
+th{background:var(--surface-2);color:var(--muted);font-weight:600;position:sticky;top:0}
+td:first-child,th:first-child{text-align:left}
+td.title-col{max-width:340px;white-space:normal}
+td.title-col a{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500}
+td.title-col a:hover{color:var(--brand);text-decoration:underline}
+tr:hover td{background:#fafcfb}
+tr.is-seen td{opacity:.65}
+
+/* Insights Tab */
+.insights-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 4px;font-size:16px}
+.panel .desc{font-size:12px;color:var(--muted);margin-bottom:14px}
+.bar-row{display:grid;grid-template-columns:56px 1fr 110px;align-items:center;gap:10px;margin:10px 0;font-size:13px}
+.rail{height:10px;background:#edf2ef;border-radius:99px;overflow:hidden}
+.rail i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--border);background:var(--surface-2);padding:5px 11px;border-radius:99px;font-size:12px;cursor:pointer;transition:.15s}
+.chip:hover,.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.empty{background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius);padding:40px 20px;text-align:center;color:var(--muted)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f2922;color:#fff;padding:8px 16px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+.toast.show{opacity:1}
+
+@media(max-width:860px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .insights-grid{grid-template-columns:1fr}
+  .cards-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">酒</div>
+      <div>
+        <h1>泡酒雷达 <span style="font-size:12px;font-weight:500;color:var(--muted)">抖音爆款选题看板</span></h1>
+        <div class="sub" id="statusLine">加载中...</div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="feed">爆款发现</button>
+      <button class="tab" data-tab="insights">数据概览</button>
+      <button class="tab" data-tab="shortlist">备选选题<span class="badge" id="starCount">0</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="kpis" id="kpis"></div>
+
+  <div id="feedSection">
+    <div class="toolbar">
+      <div class="row">
+        <div class="pills" id="dayPills">
+          <button class="pill" data-days="today">今天</button>
+          <button class="pill" data-days="1">24小时</button>
+          <button class="pill" data-days="3">近3天</button>
+          <button class="pill" data-days="7">近7天</button>
+          <button class="pill on" data-days="30">近30天</button>
+          <button class="pill" data-days="0">全部</button>
+        </div>
+        <div class="search-box">
+          <input id="query" placeholder="搜标题、作者或 #标签，如 黄精酒">
+          <button class="btn" id="external">去抖音搜 ↗</button>
+        </div>
+      </div>
+      <div class="row">
+        <select id="order" class="btn">
+          <option value="likes">按点赞最多</option>
+          <option value="ratio">按赞粉比最高</option>
+          <option value="collects">按收藏最多</option>
+          <option value="comments">按评论最多</option>
+          <option value="time">按最新发布</option>
+          <option value="speed">按涨赞最快</option>
+        </select>
+        <label class="check-pill"><input type="checkbox" id="onlyHot"> 仅达标热门</label>
+        <label class="check-pill"><input type="checkbox" id="small"> 低粉高赞</label>
+        <label class="check-pill"><input type="checkbox" id="peer"> 仅同行</label>
+        <label class="check-pill"><input type="checkbox" id="hideSeen"> 隐藏已看</label>
+        <span class="spacer"></span>
+        <div class="view-switch">
+          <button id="vCard" class="on">卡片</button>
+          <button id="vTable">表格</button>
+        </div>
+      </div>
+    </div>
+    <div id="listArea"></div>
+  </div>
+
+  <div id="insightsSection" hidden></div>
+
+  <div id="shortlistSection" hidden>
+    <div class="toolbar">
+      <div class="row">
+        <strong>我的备选选题</strong>
+        <span style="color:var(--muted);font-size:12px" id="shortlistHint"></span>
+        <span class="spacer"></span>
+        <button class="btn primary" id="copyAllStars">一键复制全部选题链接</button>
+        <button class="btn" id="clearIgnored">恢复已忽略作品</button>
+      </div>
+    </div>
+    <div id="shortlistArea"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const data = {"rows":[{"id":"7717328433080028452","title":"实拍浸泡酒加急生产线，看这单量，就知道这酒差不了！","time":1796830500000,"author":"劲牌组方酒官方直播间认证徽章旗舰店授权号","fans":13000,"likes":null,"comments":0,"samples":[],"peer":false,"seen":1797382830706,"collects":0,"shares":0},{"id":"7718333217987759370","title":"中秋福利！酒厂直发！35度人参枸杞浸泡酒！9味甄选草本浸泡！","time":1797064440000,"author":"正道的光1","fans":39000,"likes":null,"comments":0,"samples":[],"peer":false,"seen":1797322208840,"collects":0,"shares":0},{"id":"7706197570565755318","title":"潮汕自家浸酒，真材实料好品质#潮汕泡酒 #纯粮酒泡酒 #好酒推荐 #只为好酒让更多人知道 #真实生活分享计划","time":1794238920000,"author":"潮汕厚德酒坊-三哥","fans":5626,"likes":29,"comments":1,"samples":[{"at":1797322212070,"likes":29,"comments":1}],"peer":false,"seen":1797322212070,"collects":14,"shares":17},{"id":"7700143002010122122","title":"海马酒 养生酒《海马酒》#养生酒 #海马酒 #泡酒 #潮汕泡酒 #普宁美食","time":1792829220000,"author":"伟","fans":1935,"likes":10,"comments":1,"samples":[{"at":1797322215182,"likes":10,"comments":1}],"peer":false,"seen":1797322215182,"collects":0,"shares":0},{"id":"7712440825388520347","title":"一杯黄精酒 精神又抖擞#酒水饮料搬运工","time":1795692540000,"author":"林昊佳业","fans":621,"likes":12,"comments":1,"samples":[{"at":1797322218341,"likes":12,"comments":1},{"at":1797383744582,"likes":12,"comments":1}],"peer":false,"seen":1797383744582,"collects":0,"shares":0},{"id":"7713208193372119218","title":"泡酒配方 五指毛桃，北芪，枸杞，红枣 冰糖块！","time":1795871220000,"author":"小钟","fans":2044,"likes":25,"comments":2,"samples":[{"at":1797322221539,"likes":25,"comments":2},{"at":1797383747649,"likes":25,"comments":2}],"peer":false,"seen":1797383747649,"collects":0,"shares":0},{"id":"7716165279466160882","title":"#自制水果泡酒 能喝也是福😜","time":1796559720000,"author":"HD","fans":643,"likes":28,"comments":4,"samples":[{"at":1797322224736,"likes":28,"comments":4},{"at":1797383750818,"likes":28,"comments":4}],"peer":false,"seen":1797383750818,"collects":0,"shares":0},{"id":"7716675056092319027","title":"好喝不贵，居家囤货必备果酒","time":1796678400000,"author":"漫时刻酒类旗舰店认证徽章旗舰店账号","fans":9607,"likes":null,"comments":0,"samples":[],"peer":false,"seen":1797383753895,"collects":0,"shares":0},{"id":"7686015330724320233","title":"酒做好了，一个月后我拿酒，你出菜，让你尝尝！#秋天的第一罐石榴泡酒","time":1789539840000,"author":"初七夜","fans":1903,"likes":5283,"comments":1978,"samples":[{"at":1797322231011,"likes":5283,"comments":1978}],"peer":false,"seen":1797322231011,"collects":1341,"shares":11000},{"id":"7705379403563458277","title":"今天立冬，泡一壶红枣生姜枸杞酒，暖乎乎的。泡 15 天就能喝～ 纯属个人记录，不具备医疗功效。未成年人请勿饮酒，孕妇、酒精过敏者不建议饮用。#立冬 #冬泡酒 #红枣生姜枸杞 #每日分享","time":1794048420000,"author":"陈姐","fans":53000,"likes":7859,"comments":171,"samples":[{"at":1797322234138,"likes":7859,"comments":171}],"peer":false,"seen":1797322234138,"collects":9609,"shares":5352},{"id":"7707208187220925798","title":"各位各位上菜了 #不胜酒力的我却爱上泡酒 #独饮是常态","time":1794474240000,"author":"袁酒《茅台酱香》","fans":24000,"likes":42000,"comments":331,"samples":[{"at":1797322237374,"likes":42000,"comments":331}],"peer":false,"seen":1797322237374,"collects":11000,"shares":12000},{"id":"7705289556879763683","title":"虎头蜂泡酒 #泡酒用好材料 #虎头蜂","time":1794027480000,"author":"阿聪的乡村生活","fans":14000,"likes":4375,"comments":73,"samples":[{"at":1797322240500,"likes":4375,"comments":73}],"peer":false,"seen":1797322240500,"collects":424,"shares":1110},{"id":"7717996010451123185","title":"泡酒的快乐 #自制水果泡酒 #享受泡酒的快乐","time":1796985960000,"author":"@玉","fans":1062,"likes":2149,"comments":2281,"samples":[{"at":1797322243746,"likes":2149,"comments":2281}],"peer":false,"seen":1797322243746,"collects":624,"shares":4541},{"id":"7696099020090903859","title":"我的老妈来泡暖男酒了#广东 #潮汕 #泡酒 #凤凰米酒","time":1791887640000,"author":"火星你妮姐","fans":52000,"likes":7102,"comments":705,"samples":[{"at":1797322246941,"likes":7102,"comments":705}],"peer":false,"seen":1797322246941,"collects":8817,"shares":6454},{"id":"7712075249840594346","title":"这样的英雄酒 喜欢吗？#泡酒好材料 #泡酒 #真材实料 #英雄酒","time":1795607400000,"author":"小琳泡坛记","fans":6902,"likes":5234,"comments":912,"samples":[{"at":1797322250021,"likes":5234,"comments":912}],"peer":false,"seen":1797322250021,"collects":2947,"shares":8331},{"id":"7695730088167989734","title":"源头酒厂，一坛四升约八斤大容量茅香原酒，搭配不锈钢储酒罐，送打酒提#纯粮酒 #源头酒厂 #存酒 #泡酒 #熙河茅香原酒","time":1791801780000,"author":"熙河酒厂认证徽章店铺账号","fans":14000,"likes":3341,"comments":280,"samples":[{"at":1797322253269,"likes":3341,"comments":280}],"peer":false,"seen":1797322253269,"collects":1159,"shares":275},{"id":"7700811392249226980","title":"地道英雄酒#泡酒","time":1792993020000,"author":"小琳泡坛记","fans":6902,"likes":1735,"comments":967,"samples":[{"at":1797322256362,"likes":1735,"comments":967}],"peer":false,"seen":1797322256362,"collects":1170,"shares":448},{"id":"7709492938514469475","title":"好东西给大家分享，问的人太多。看完视频就知道了#自己酿酒喝不醉自己 #享受泡酒的快乐 #泡酒","time":1795006200000,"author":"韩师娘","fans":21000,"likes":19000,"comments":1938,"samples":[{"at":1797322259387,"likes":19000,"comments":1938}],"peer":false,"seen":1797322259387,"collects":26000,"shares":15000},{"id":"7697106773753238011","title":"正能量视频，帮助了很多人#自制泡酒 #自己酿酒喝不醉自己","time":1792122300000,"author":"韩师娘","fans":21000,"likes":20000,"comments":2564,"samples":[{"at":1797322262702,"likes":20000,"comments":2564}],"peer":false,"seen":1797322262702,"collects":31000,"shares":17000},{"id":"7700576549150240320","title":"好喝的五种药材泡酒，你赞同吗？ 还有哪些好喝的药材泡酒？ #老陈泡酒日记 #泡酒 #泡酒好材料 #药材泡酒","time":1792930140000,"author":"老陈饮烧酒","fans":140000,"likes":2290,"comments":324,"samples":[{"at":1797322265809,"likes":2290,"comments":324}],"peer":false,"seen":1797322265809,"collects":1975,"shares":952},{"id":"7706867157851175857","title":"今天泡了一罐酒，用的是杜仲和枸杞，记录一下#泡酒 #生活vlog #每日分享","time":1794394800000,"author":"陈姐","fans":53000,"likes":2902,"comments":90,"samples":[{"at":1797322269233,"likes":2902,"comments":90}],"peer":false,"seen":1797322269233,"collects":1690,"shares":258},{"id":"7716181416786517497","title":"静待时间发酵，坐等微醺快乐，喝不喝是一回事，但是泡酒的过程我必须拥有#胖东来八大金刚 #每日分享","time":1796563440000,"author":"小冯在新乡","fans":2271,"likes":889,"comments":498,"samples":[{"at":1797322272510,"likes":889,"comments":498}],"peer":false,"seen":1797322272510,"collects":171,"shares":1037},{"id":"7717863794454414970","title":"#泡酒界的天花板 有空一起喝一杯，实在不行两杯也可以","time":1796955180000,"author":"陳哥哥","fans":1511,"likes":580,"comments":94,"samples":[{"at":1797322275672,"likes":580,"comments":94}],"peer":false,"seen":1797322275672,"collects":150,"shares":2077},{"id":"7719145922151714067","title":"人参虫草枸杞酒，十斤实惠大桶装，52度纯粮基酒泡制而成，均衡的配料搭配，材料清晰可见，喝着放心！#人参枸杞酒 #露酒 #纯粮食酒 #性价比白酒 #泡酒","time":1797261000000,"author":"强类好酒甄选认证徽章淄博市高新区强类电子商务工作室（个体工商户）","fans":4105,"likes":2,"comments":0,"samples":[{"at":1797323351513,"likes":2,"comments":0}],"peer":false,"seen":1797323351513,"collects":4,"shares":2},{"id":"7719110375643303195","title":"好喝不上头的青梅酒你不能错过#青梅酒#东坡乐事青梅酒","time":1797245400000,"author":"东坡乐事认证徽章店铺账号","fans":2477,"likes":null,"comments":0,"samples":[],"peer":false,"seen":1797323354516,"collects":0,"shares":0},{"id":"7718714620807473398","title":"抓点老蜂泡酒。","time":1797153240000,"author":"庞建平","fans":7751,"likes":22,"comments":8,"samples":[{"at":1797323373478,"likes":22,"comments":8}],"peer":false,"seen":1797323373478,"collects":2,"shares":0},{"id":"7718049047643102826","title":"静待时间发酵，坐等微醺快乐 喝不喝是一回事，但泡酒过程必须拥有#胖东来八大金刚#泡酒的快乐#90后血脉觉醒","time":1796998320000,"author":"每天都是睡不醒","fans":1160,"likes":429,"comments":191,"samples":[{"at":1797323376533,"likes":429,"comments":191}],"peer":false,"seen":1797323376533,"collects":102,"shares":308},{"id":"7717839205141518566","title":"一斤黄精 俩瓶药酒发货啦✌︎' ֊'#古法九蒸九晒黄精 #仙人余粮黄精 #滋补养生泡酒料 #九蒸九晒黄精 #黄精养生 好东西不用多说 懂货自然来","time":1796949420000,"author":"芝芝芝","fans":314,"likes":7,"comments":1,"samples":[{"at":1797323379658,"likes":7,"comments":1}],"peer":false,"seen":1797323379658,"collects":0,"shares":0},{"id":"7717111032304373028","title":"绝版酒，是你舍得喝吗？留个念想吧 #泡药酒 #老酒收藏","time":1796779920000,"author":"凌霄当归","fans":630000,"likes":3039,"comments":724,"samples":[{"at":1797323404185,"likes":3039,"comments":724}],"peer":false,"seen":1797323404185,"collects":481,"shares":426},{"id":"7717061289423457586","title":"这款东坡乐事青梅酒错过又要等 #酒 #青梅酒 #东坡乐事青梅酒","time":1796768340000,"author":"东坡乐事认证徽章店铺账号","fans":2477,"likes":null,"comments":0,"samples":[],"peer":false,"seen":1797323407372,"collects":0,"shares":0},{"id":"7716917581508622822","title":"长白山来的好材料，拿来用真的太实在啦！ 长白山地道产的好参，足足有5斤重，用料扎实放心，日常用很合适。#人参 #特产 #长白山 #泡酒 #为这口中国味道打call","time":1796734860000,"author":"百草拾遗滋补泡酒料认证徽章店铺账号","fans":1915,"likes":null,"comments":0,"samples":[],"peer":false,"seen":1797323410364,"collects":0,"shares":0},{"id":"7716198922204539599","title":"你喝十杯啤酒都不如这瓶青梅酒！ 关键商家年底冲量两瓶才 要15.9元， 满满清新梅子果香，酸甜清爽不涩不辣喉。 睡前小酌刚刚好，喜欢的别犹豫！ #青梅酒 #果酒 #适合女生的微醺小酒 #微醺 #微醺的感觉刚刚好","time":1796567520000,"author":"清醒白日梦","fans":3400,"likes":31,"comments":4,"samples":[{"at":1797323419800,"likes":31,"comments":4}],"peer":false,"seen":1797323419800,"collects":27,"shares":12},{"id":"7716186336256832241","title":"田蟹泡酒……","time":1796564580000,"author":"◦°˚\\/˚°◦伟◦°˚\\/˚°","fans":514,"likes":2778,"comments":712,"samples":[{"at":1797323422854,"likes":2778,"comments":712}],"peer":false,"seen":1797323422854,"collects":365,"shares":17000},{"id":"7716507895227193737","title":"红枣泡酒别直接泡，这一步很多人都做错了#泡酒 #生活vlog日常记录 #每日分享 #大雪","time":1796639460000,"author":"陈姐","fans":53000,"likes":3315,"comments":58,"samples":[{"at":1797323425892,"likes":3315,"comments":58}],"peer":false,"seen":1797323425892,"collects":1646,"shares":316},{"id":"7717254346883686138","title":"泡了罐山楂酒，一个月后来开罐#山楂 #泡酒 #生活vlog日常记录 #每日分享","time":1796813280000,"author":"陈姐","fans":53000,"likes":116,"comments":9,"samples":[{"at":1797323428987,"likes":116,"comments":9}],"peer":false,"seen":1797323428987,"collects":40,"shares":7},{"id":"7716879794058759013","title":"黄芪枸杞酒别乱泡！材料选对了才有用#泡酒 #生活vlog日常记录 #每日分享","time":1796726040000,"author":"陈姐","fans":53000,"likes":185,"comments":10,"samples":[{"at":1797323432191,"likes":185,"comments":10}],"peer":false,"seen":1797323432191,"collects":111,"shares":25},{"id":"7716135352448518137","title":"被朋友薅走一罐，今天再泡一罐黄芪枸杞酒#泡酒 #生活vlog日常记录 #每日分享","time":1796552760000,"author":"陈姐","fans":53000,"likes":507,"comments":48,"samples":[{"at":1797323435401,"likes":507,"comments":48}],"peer":false,"seen":1797323435401,"collects":339,"shares":62},{"id":"7716025268435190242","title":"闺蜜小聚喝这个，微醺的感觉太舒服啦！ 12度的低度果酒，入口是柔和的青梅香气，小瓶装刚好够小酌，完全不会有负担~","time":1796527080000,"author":"渴梅青梅酒认证徽章店铺账号","fans":3480,"likes":null,"comments":0,"samples":[],"peer":false,"seen":1797328810493,"collects":0,"shares":0},{"id":"7715770862498580389","title":"九蒸九晒的制黄精泡酒，一个月后开罐#泡酒 #生活vlog日常记录 #每日分享","time":1796467860000,"author":"陈姐","fans":53000,"likes":244,"comments":30,"samples":[{"at":1797382805192,"likes":244,"comments":30}],"peer":false,"seen":1797382805192,"collects":102,"shares":20},{"id":"7715734673875406080","title":"买果酒直接送2只任选高脚杯🥳if果酒6瓶多巴胺配色酒瓶，颜值在线随手拍都好看！还额外送2包袋装果酒和可调酒的青梅酒。 果香清新，果汁感拉满，3.2°微醺刚刚好，独处、朋友小聚氛围感拉满，新品尝鲜价，手慢就没啦，赶紧@闺蜜一起来！ #if果酒 #小趴菜氛围感微醺 #聚会喝什么 #微醺时刻 #适合女生微醺的酒","time":1796459460000,"author":"冷不柠丁","fans":4611,"likes":1,"comments":0,"samples":[{"at":1797382808417,"likes":1,"comments":0}],"peer":false,"seen":1797382808417,"collects":0,"shares":1},{"id":"7714522605579160841","title":"为啥鹿鞭最好泡酒首选呢 #梅花鹿 #鹿产品 #源头好货 #滋补 #泡酒好材料","time":1796201220000,"author":"鹿小宝","fans":1839,"likes":1,"comments":0,"samples":[{"at":1797382824451,"likes":1,"comments":0}],"peer":false,"seen":1797382824451,"collects":0,"shares":1},{"id":"7713574276204907840","title":"金樱子枸杞泡酒方法，来看看金樱子搭配枸杞怎么泡酒？ #泡酒的快乐 #金樱子泡酒方法 #泡酒","time":1795956420000,"author":"老陈饮烧酒","fans":140000,"likes":2057,"comments":364,"samples":[{"at":1797382827624,"likes":2057,"comments":364}],"peer":false,"seen":1797382827624,"collects":1585,"shares":1375},{"id":"7719158700414834600","title":"金樱子泡酒方法，来看看新鲜金樱子怎么泡酒？","time":1797256680000,"author":"老陈饮烧酒","fans":140000,"likes":93,"comments":6,"samples":[{"at":1797383719162,"likes":93,"comments":6}],"peer":false,"seen":1797383719162,"collects":22,"shares":14},{"id":"7716864934496136000","title":"石头果泡酒方法来啦！来看看石头果怎么泡酒？ #泡酒 #泡酒好材料 #老陈泡酒日记 #喝酒","time":1796722620000,"author":"老陈饮烧酒","fans":140000,"likes":185,"comments":42,"samples":[{"at":1797383722255,"likes":185,"comments":42}],"peer":false,"seen":1797383722255,"collects":61,"shares":62},{"id":"7716548877089242778","title":"我艹！酒蒙子在选酒上从未失手过！！！ #果酒 #酒蒙子的日常 #微醺时刻 #好喝不贵 #强烈推荐","time":1796649000000,"author":"西湖牛肉羹","fans":110,"likes":3497,"comments":53,"samples":[{"at":1797383725840,"likes":3497,"comments":53}],"peer":false,"seen":1797383725840,"collects":1938,"shares":3838},{"id":"7716128255111487439","title":"金樱子泡酒方法来啦！来看看一整个新鲜的金樱子怎么泡酒？ #金樱子泡酒 #泡酒 #泡酒好材料 #老陈泡酒日记","time":1796551080000,"author":"老陈饮烧酒","fans":140000,"likes":526,"comments":74,"samples":[{"at":1797383729076,"likes":526,"comments":74}],"peer":false,"seen":1797383729076,"collects":416,"shares":187},{"id":"7715436109724231616","title":"红桃K泡酒，很多人第一步就做错了！正确泡法流程一次讲清楚#红桃K泡酒 #泡酒 #泡酒方法 #洛神花泡酒","time":1796389920000,"author":"老陈饮烧酒","fans":140000,"likes":116,"comments":10,"samples":[{"at":1797383732099,"likes":116,"comments":10}],"peer":false,"seen":1797383732099,"collects":55,"shares":26},{"id":"7713572514400345791","title":"今天真是体会到了起的比鸡早ﾉ☀#九蒸九晒野生黄精#野生黄精#黄精泡酒#跑山人","time":1795956000000,"author":"罗霄·雲巅","fans":273,"likes":13,"comments":7,"samples":[{"at":1797383735316,"likes":13,"comments":7}],"peer":false,"seen":1797383735316,"collects":1,"shares":0},{"id":"7713542683344310436","title":"红枣记得去核，食材用酒洗，别用水洗#泡酒 #生活vlog日常记录 #每日分享","time":1795949100000,"author":"陈姐","fans":53000,"likes":1259,"comments":51,"samples":[{"at":1797383738316,"likes":1259,"comments":51}],"peer":false,"seen":1797383738316,"collects":933,"shares":301},{"id":"7713306954969386259","title":"你们这些卖勾兑酒的黑心小作坊，连桑树都没种几棵，还敢说自己卖的是正宗#桑葚酒 吗#桂花桑葚酒 #果酒 #发酵酒 #低度酒","time":1795894200000,"author":"即美葚世官方店铺认证徽章店铺账号","fans":31000,"likes":null,"comments":0,"samples":[],"peer":false,"seen":1797383741411,"collects":0,"shares":0}],"status":{"start":1797383715090,"ok":12,"failed":0,"reason":"","total":142,"pending":77,"added":8,"end":1797383754446}}
+const DAY = 86400000
+const NOW = Date.now()
+const STORE_KEY = 'jiuradar_marks_v1'
+const marks = JSON.parse(localStorage.getItem(STORE_KEY) || '{}')
+const saveMarks = () => localStorage.setItem(STORE_KEY, JSON.stringify(marks))
+
+const state = { tab: 'feed', days: '30', view: 'card', activeTag: '' }
+const $ = id => document.getElementById(id)
+const esc = s => String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const fmtNum = v => v == null ? '—' : v >= 10000 ? (v/10000).toFixed(1) + '万' : v.toLocaleString('zh-CN')
+const fmtTime = t => {
+  if (!t) return '未知'
+  const d = new Date(t)
+  const mm = String(d.getMonth()+1).padStart(2,'0')
+  const dd = String(d.getDate()).padStart(2,'0')
+  const hh = String(d.getHours()).padStart(2,'0')
+  const mi = String(d.getMinutes()).padStart(2,'0')
+  return `${mm}-${dd} ${hh}:${mi}`
+}
+const toast = msg => {
+  const el = $('toast')
+  el.textContent = msg
+  el.classList.add('show')
+  clearTimeout(toast._t)
+  toast._t = setTimeout(() => el.classList.remove('show'), 1800)
+}
+
+function eligible(row) {
+  const age = (NOW - row.time) / DAY
+  return age >= 0 && age <= 30 && row.likes != null && row.likes >= (age <= 1 ? 200 : age <= 3 ? 500 : age <= 7 ? 1000 : 3000) && (NOW - row.seen < 2 * DAY)
+}
+function isSmallHot(row) {
+  return row.fans != null && row.fans > 0 && ((row.fans < 10000 && row.likes >= 1000) || (row.likes / row.fans >= 1.5 && row.likes >= 300))
+}
+
+for (const row of data.rows) {
+  const last = row.samples?.at(-1)
+  const base = row.samples?.slice().reverse().find(s => last && last.at - s.at >= 3600000)
+  row.speed = base && row.likes != null ? (last.likes - base.likes) * 3600000 / (last.at - base.at) : null
+  row.ratio = (row.likes != null && row.fans != null && row.fans > 0) ? row.likes / row.fans : null
+  row.hot = eligible(row)
+  row.smallHot = isSmallHot(row)
+}
+
+const st = data.status || {}
+$('statusLine').textContent = `库内 ${data.rows.length} 条 · 本轮新增 ${st.added || 0} 条 · 待核验 ${st.pending || 0} 条 · 更新于 ${fmtTime(st.end)}` + (st.reason ? ` · ${st.reason}` : '')
+
+function getTimeSpan() {
+  if (state.days === 'today') return NOW - new Date().setHours(0,0,0,0)
+  return Number(state.days) * DAY
+}
+
+function getFiltered() {
+  const span = getTimeSpan()
+  const q = $('query').value.trim().toLowerCase()
+  const onlyHot = $('onlyHot').checked
+  const small = $('small').checked
+  const peer = $('peer').checked
+  const hideSeen = $('hideSeen').checked
+
+  const inTime = data.rows.filter(r => {
+    const m = marks[r.id] || {}
+    if (m.ignored) return false
+    if (span && NOW - r.time > span) return false
+    if (q && !(r.title + ' ' + r.author).toLowerCase().includes(q)) return false
+    if (state.activeTag && !r.title.includes(state.activeTag)) return false
+    return true
+  })
+
+  const filtered = inTime.filter(r => {
+    const m = marks[r.id] || {}
+    if (onlyHot && !r.hot) return false
+    if (small && !r.smallHot) return false
+    if (peer && !r.peer) return false
+    if (hideSeen && m.seen) return false
+    return true
+  })
+
+  const key = $('order').value
+  filtered.sort((a, b) => (b[key] ?? -1) - (a[key] ?? -1))
+  return { inTime, filtered }
+}
+
+function renderKpis(inTime) {
+  const hotCount = inTime.filter(r => r.hot).length
+  const smallCount = inTime.filter(r => r.smallHot).length
+  const starCount = data.rows.filter(r => marks[r.id]?.star).length
+  $('starCount').textContent = starCount
+
+  const cards = [
+    { id: 'all', label: '当前时段样本', val: inTime.length, hint: `总库 ${data.rows.length} 条 · 点击看全部`, cls: !$('onlyHot').checked && !$('small').checked && state.tab==='feed' ? 'active' : '' },
+    { id: 'hot', label: '达标热门', val: hotCount, hint: '24h≥200 / 3天≥500 / 7天≥1千', cls: 'hot ' + ($('onlyHot').checked && state.tab==='feed' ? 'active' : '') },
+    { id: 'small', label: '低粉高赞 / 黑马', val: smallCount, hint: '小号高赞或赞粉比 ≥ 1.5x', cls: $('small').checked && state.tab==='feed' ? 'active' : '' },
+    { id: 'star', label: '备选选题', val: starCount, hint: '已收藏待仿拍/写脚本', cls: 'star ' + (state.tab==='shortlist' ? 'active' : '') }
+  ]
+  $('kpis').innerHTML = cards.map(c => `
+    <div class="kpi ${c.cls}" data-kpi="${c.id}">
+      <div class="kpi-label">${c.label}</div>
+      <div class="kpi-val">${c.val}</div>
+      <div class="kpi-hint">${c.hint}</div>
+    </div>
+  `).join('')
+
+  $('kpis').querySelectorAll('.kpi').forEach(el => {
+    el.onclick = () => {
+      const k = el.dataset.kpi
+      if (k === 'star') { switchTab('shortlist'); return }
+      switchTab('feed')
+      if (k === 'all') { $('onlyHot').checked = false; $('small').checked = false }
+      if (k === 'hot') { $('onlyHot').checked = true; $('small').checked = false }
+      if (k === 'small') { $('onlyHot').checked = false; $('small').checked = true }
+      render()
+    }
+  })
+}
+
+function renderCard(r) {
+  const m = marks[r.id] || {}
+  const url = `https://www.douyin.com/video/${r.id}`
+  const ratioTxt = r.ratio != null ? r.ratio.toFixed(1) + 'x' : '—'
+  const thumb = r.cover
+    ? `<img src="${esc(r.cover)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`
+    : '🍶'
+  return `
+  <div class="vcard ${m.seen ? 'is-seen' : ''} ${m.star ? 'is-star' : ''}">
+    <div class="vcard-head">
+      <a class="thumb" target="_blank" rel="noopener" href="${url}">
+        ${thumb}
+        ${r.hot ? '<span class="hot-tag">热门</span>' : ''}
+      </a>
+      <div class="vcard-body">
+        <a class="vtitle" target="_blank" rel="noopener" href="${url}" title="${esc(r.title)}">${esc(r.title)}</a>
+        <div class="vmeta">
+          <span>${esc(r.author)}</span>
+          <span>· 粉 ${fmtNum(r.fans)}</span>
+          <span>· ${fmtTime(r.time)}</span>
+          ${r.peer ? '<span class="tag-mini">同行</span>' : ''}
+          ${r.ratio >= 1.5 ? `<span class="tag-ratio">赞粉比 ${ratioTxt}</span>` : ''}
+        </div>
+      </div>
+    </div>
+    <div class="metrics-bar">
+      <div class="m-item accent"><span>点赞</span><strong>${fmtNum(r.likes)}</strong></div>
+      <div class="m-item"><span>收藏</span><strong>${fmtNum(r.collects)}</strong></div>
+      <div class="m-item"><span>评论</span><strong>${fmtNum(r.comments)}</strong></div>
+      <div class="m-item"><span>赞粉比</span><strong>${ratioTxt}</strong></div>
+    </div>
+    <div class="vcard-foot">
+      <div style="display:flex;gap:5px">
+        <button class="act-btn ${m.star ? 'starred' : ''}" data-act="star" data-id="${r.id}">${m.star ? '★ 已备选' : '☆ 备选'}</button>
+        <button class="act-btn ${m.seen ? 'seen' : ''}" data-act="seen" data-id="${r.id}">${m.seen ? '✓ 已看' : '标已看'}</button>
+        <button class="act-btn" data-act="ignore" data-id="${r.id}">忽略</button>
+      </div>
+      <button class="act-btn" data-act="copy" data-id="${r.id}">复制链接</button>
+    </div>
+  </div>`
+}
+
+function renderTable(rows) {
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>作品</th><th>作者 / 粉丝</th><th>发布</th><th>点赞</th><th>收藏</th><th>评论</th><th>赞粉比</th><th>操作</th></tr></thead>
+    <tbody>${rows.map(r => {
+      const m = marks[r.id] || {}
+      const url = `https://www.douyin.com/video/${r.id}`
+      return `<tr class="${m.seen ? 'is-seen' : ''}">
+        <td class="title-col"><a target="_blank" rel="noopener" href="${url}">${esc(r.title)}</a></td>
+        <td>${esc(r.author)}<br><small style="color:var(--muted)">粉 ${fmtNum(r.fans)}</small></td>
+        <td>${fmtTime(r.time)}</td>
+        <td><strong style="color:var(--amber)">${fmtNum(r.likes)}</strong></td>
+        <td>${fmtNum(r.collects)}</td>
+        <td>${fmtNum(r.comments)}</td>
+        <td>${r.ratio != null ? r.ratio.toFixed(1) + 'x' : '—'}</td>
+        <td>
+          <button class="act-btn ${m.star ? 'starred' : ''}" data-act="star" data-id="${r.id}">${m.star ? '★' : '☆'}</button>
+          <button class="act-btn ${m.seen ? 'seen' : ''}" data-act="seen" data-id="${r.id}">✓</button>
+          <button class="act-btn" data-act="copy" data-id="${r.id}">复制</button>
+        </td>
+      </tr>`
+    }).join('')}</tbody>
+  </table></div>`
+}
+
+function bindActions(container) {
+  container.querySelectorAll('[data-act]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.id, act = btn.dataset.act
+      marks[id] = marks[id] || {}
+      if (act === 'star') { marks[id].star = !marks[id].star; saveMarks(); toast(marks[id].star ? '已加入备选选题' : '已移出备选'); render() }
+      if (act === 'seen') { marks[id].seen = !marks[id].seen; saveMarks(); render() }
+      if (act === 'ignore') { marks[id].ignored = true; saveMarks(); toast('已忽略，可在备选页恢复'); render() }
+      if (act === 'copy') { navigator.clipboard.writeText('https://www.douyin.com/video/' + id).then(() => toast('已复制抖音链接')) }
+    }
+  })
+}
+
+function renderInsights(inTime) {
+  const periods = [['今天', NOW - new Date().setHours(0,0,0,0)], ['近3天', 3*DAY], ['近7天', 7*DAY], ['近30天', 30*DAY]]
+    .map(([name, span]) => [name, data.rows.filter(r => NOW - r.time <= span)])
+  const max = Math.max(1, ...periods.map(([,g]) => g.length))
+  const bars = periods.map(([name, g]) => `
+    <div class="bar-row">
+      <span>${name}</span>
+      <div class="rail"><i style="width:${(100*g.length/max).toFixed(1)}%"></i></div>
+      <span style="text-align:right">${g.length} 条 · <b style="color:var(--amber)">${g.filter(r=>r.hot).length} 热门</b></span>
+    </div>
+  `).join('')
+
+  const prodMap = new Map(), tagMap = new Map()
+  for (const r of inTime) {
+    for (const w of new Set(r.title.match(/黄精酒|五指毛桃|人参|枸杞|桑葚|杨梅|青梅|果酒|荔枝|红枣|杜仲|鹿茸|石榴|蜂酒|药酒|桂圆|黄芪/g) || [])) {
+      prodMap.set(w, (prodMap.get(w) || 0) + 1)
+    }
+    for (const t of new Set(r.title.match(/#[\p{L}\d_]+/gu) || [])) {
+      tagMap.set(t, (tagMap.get(t) || 0) + 1)
+    }
+  }
+  const prods = [...prodMap].sort((a,b) => b[1]-a[1]).slice(0, 16)
+  const tags = [...tagMap].sort((a,b) => b[1]-a[1]).slice(0, 24)
+
+  $('insightsSection').innerHTML = `
+    <div class="insights-grid">
+      <div class="panel">
+        <h2>各时段收录与热门分布</h2>
+        <div class="desc">全库作品按发布时间统计</div>
+        ${bars}
+      </div>
+      <div class="panel">
+        <h2>高频泡酒原料词</h2>
+        <div class="desc">点击任意原料词，直接跳回列表筛选</div>
+        <div class="chips">${prods.length ? prods.map(([w,n]) => `<button class="chip" data-jump="${esc(w)}">${esc(w)} · ${n}</button>`).join('') : '暂无数据'}</div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h2>高频抖音标签 #Hashtag</h2>
+      <div class="desc">点击标签直接筛选对应作品</div>
+      <div class="chips">${tags.length ? tags.map(([t,n]) => `<button class="chip" data-jump="${esc(t)}">${esc(t)} · ${n}</button>`).join('') : '暂无数据'}</div>
+    </div>
+  `
+  $('insightsSection').querySelectorAll('[data-jump]').forEach(el => {
+    el.onclick = () => {
+      $('query').value = el.dataset.jump
+      $('onlyHot').checked = false
+      switchTab('feed')
+      render()
+    }
+  })
+}
+
+function renderShortlist() {
+  const starred = data.rows.filter(r => marks[r.id]?.star).sort((a,b) => (b.likes ?? -1) - (a.likes ?? -1))
+  $('shortlistHint').textContent = `共 ${starred.length} 条备选，保存在本机浏览器中`
+  if (!starred.length) {
+    $('shortlistArea').innerHTML = '<div class="empty">还没有收藏备选选题。在「爆款发现」里点击 ☆ 备选 即可加入。</div>'
+  } else {
+    $('shortlistArea').innerHTML = `<div class="cards-grid">${starred.map(renderCard).join('')}</div>`
+    bindActions($('shortlistArea'))
+  }
+}
+
+function switchTab(tab) {
+  state.tab = tab
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab))
+  $('feedSection').hidden = tab !== 'feed'
+  $('insightsSection').hidden = tab !== 'insights'
+  $('shortlistSection').hidden = tab !== 'shortlist'
+}
+
+function render() {
+  const { inTime, filtered } = getFiltered()
+  renderKpis(inTime)
+  if (state.tab === 'feed') {
+    if (!filtered.length) {
+      $('listArea').innerHTML = '<div class="empty">当前筛选条件下暂无作品。可以取消「仅达标热门」或放宽时间范围试试。</div>'
+    } else {
+      $('listArea').innerHTML = state.view === 'card'
+        ? `<div class="cards-grid">${filtered.map(renderCard).join('')}</div>`
+        : renderTable(filtered)
+      bindActions($('listArea'))
+    }
+  } else if (state.tab === 'insights') {
+    renderInsights(inTime)
+  } else {
+    renderShortlist()
+  }
+}
+
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => { switchTab(b.dataset.tab); render() })
+$('dayPills').querySelectorAll('.pill').forEach(p => {
+  p.onclick = () => {
+    $('dayPills').querySelectorAll('.pill').forEach(x => x.classList.remove('on'))
+    p.classList.add('on')
+    state.days = p.dataset.days
+    render()
+  }
+})
+$('vCard').onclick = () => { state.view = 'card'; $('vCard').classList.add('on'); $('vTable').classList.remove('on'); render() }
+$('vTable').onclick = () => { state.view = 'table'; $('vTable').classList.add('on'); $('vCard').classList.remove('on'); render() }
+$('external').onclick = () => {
+  const q = $('query').value.trim() || '泡酒'
+  window.open('https://www.douyin.com/search/' + encodeURIComponent(q) + '?type=video', '_blank', 'noopener')
+}
+$('copyAllStars').onclick = () => {
+  const urls = data.rows.filter(r => marks[r.id]?.star).map(r => `${r.title}\nhttps://www.douyin.com/video/${r.id}`)
+  if (!urls.length) return toast('暂无备选选题')
+  navigator.clipboard.writeText(urls.join('\n\n')).then(() => toast(`已复制 ${urls.length} 条选题链接`))
+}
+$('clearIgnored').onclick = () => {
+  let n = 0
+  for (const id of Object.keys(marks)) { if (marks[id].ignored) { delete marks[id].ignored; n++ } }
+  saveMarks()
+  toast(n ? `已恢复 ${n} 条被忽略作品` : '没有被忽略的作品')
+  render()
+}
+for (const id of ['query', 'order', 'onlyHot', 'small', 'peer', 'hideSeen']) {
+  $(id).addEventListener('input', render)
+  $(id).addEventListener('change', render)
+}
+render()
+</script>
+</body>
+</html>
