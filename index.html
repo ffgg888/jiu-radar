@@ -138,10 +138,13 @@ tr.is-seen td{opacity:.65}
         <div class="sub" id="statusLine">加载中...</div>
       </div>
     </div>
-    <div class="tabs">
-      <button class="tab active" data-tab="feed">爆款发现</button>
-      <button class="tab" data-tab="insights">数据概览</button>
-      <button class="tab" data-tab="shortlist">备选选题<span class="badge" id="starCount">0</span></button>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <div class="tabs">
+        <button class="tab active" data-tab="feed">爆款发现</button>
+        <button class="tab" data-tab="insights">数据概览</button>
+        <button class="tab" data-tab="shortlist">备选选题<span class="badge" id="starCount">0</span></button>
+      </div>
+      <button class="btn primary" id="collectNow" title="在后台立即触发一次抖音采集并同步到网页">↻ 立即采集</button>
     </div>
   </div>
 </div>
@@ -525,6 +528,45 @@ for (const id of ['query', 'order', 'onlyHot', 'small', 'peer', 'hideSeen']) {
   $(id).addEventListener('input', render)
   $(id).addEventListener('change', render)
 }
+const collectBtn = $('collectNow')
+async function pollCollect() {
+  try {
+    const res = await fetch('http://127.0.0.1:18765/status')
+    const st = await res.json()
+    if (st.running) {
+      collectBtn.disabled = true
+      collectBtn.textContent = '⏳ 采集中...'
+      setTimeout(pollCollect, 3000)
+    } else {
+      collectBtn.disabled = false
+      collectBtn.textContent = '↻ 立即采集'
+      if (collectBtn.dataset.waiting) {
+        delete collectBtn.dataset.waiting
+        toast('采集完成，正在刷新看板...')
+        setTimeout(() => location.reload(), 1200)
+      }
+    }
+  } catch {
+    collectBtn.disabled = false
+    collectBtn.textContent = '↻ 立即采集'
+  }
+}
+collectBtn.onclick = async () => {
+  try {
+    collectBtn.disabled = true
+    collectBtn.textContent = '⏳ 启动中...'
+    const res = await fetch('http://127.0.0.1:18765/collect', { method: 'POST' })
+    const data = await res.json()
+    collectBtn.dataset.waiting = '1'
+    toast(data.started ? '已在后台开始静默采集，完成后自动刷新' : '当前已有采集任务正在运行')
+    pollCollect()
+  } catch {
+    collectBtn.disabled = false
+    collectBtn.textContent = '↻ 立即采集'
+    toast('手动采集仅支持在本机 Mac 上点击')
+  }
+}
+pollCollect()
 render()
 </script>
 </body>
