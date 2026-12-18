@@ -299,7 +299,7 @@ function getTimeSpan() {
   return Number(state.days) * DAY
 }
 
-let rankDays=30,rankSort='hot',rankFilter=null
+let rankDays=7,rankSort='likes',rankFilter=null
 function rankTerms(title){
  const tags=[...new Set(title.match(/#[\p{L}\d_]+/gu)||[])]
  const kinds='金樱子 五指毛桃 黄精 人参 枸杞 红枣 生姜 海马 海龙 桑葚 青梅 杨梅 山楂 石榴 甘蔗 蜂酒 蛇酒 橄榄 拐枣 荔枝 龙眼 柠檬 百香果 黄芪 鹿茸 杜仲 虫草 党参 蓝莓 桂花 草莓 葡萄 刺梨 猕猴桃 桑黄 灵芝 芭乐 佛手 余甘子 石头果 竹叶青 玫瑰 核桃 黑豆 玛咖 肉苁蓉 锁阳 桑椹'.split(' ').filter(w=>title.includes(w))
@@ -318,11 +318,14 @@ function renderRanks(){
  if(r.author!=='未知')v.authors.add(r.author)
  m.set(w,v)
  }))
+ const top=[...maps[0].values()].filter(v=>v.likes>0).sort((a,b)=>b.likes-a.likes)
+ const clip=sample.filter(r=>r.likes>0).sort((a,b)=>b.likes-a.likes)[0]
+ const lead='<div id="likeLead" style="line-height:2;margin:10px 0;color:var(--brand)">'+(top.length?'<b>品种与原料累计点赞第一 · '+top.filter(v=>v.likes===top[0].likes).map(v=>esc(v.w)).join('、')+' · '+top[0].likes.toLocaleString('zh-CN')+' 赞</b>':'暂无可排名的品种')+(clip?'<br><a style="color:inherit" target="_blank" rel="noopener" href="https://www.douyin.com/video/'+clip.id+'">单条点赞第一 · '+clip.likes.toLocaleString('zh-CN')+' 赞 · '+esc(clip.title.slice(0,48))+' ↗</a>':'')+'</div>'
  const boards=maps.map((m,i)=>{
- const list=[...m.values()].sort((a,b)=>b[rankSort]-a[rankSort]||b.n-a.n||b.saves-a.saves||b.likes-a.likes)
- return '<section class="panel"><h2>'+['泡酒品种与原料','标题关键词','抖音话题标签'][i]+'</h2><div class="rankline"><span>名称</span><span>作品</span><span>热门</span><span>赞</span><span>收藏</span></div>'+ (list.map((v,j)=>'<button class="rankline" data-kind="'+i+'" data-term="'+esc(v.w)+'"><span><b>'+(j+1)+'</b> '+esc(v.w)+'<small>'+v.authors.size+' 位已知作者'+(v.n===1?' · 单条样本':'')+'</small></span><span>'+v.n+'</span><strong>'+v.hot+'</strong><span>'+fmtNum(v.likes)+'</span><span>'+fmtNum(v.saves)+'</span></button>').join('')||'暂无匹配作品')+'</section>'
+ const list=[...m.values()].sort((a,b)=>b[rankSort]-a[rankSort]||b.likes-a.likes)
+ return '<section class="panel"><h2>'+['泡酒品种与原料','标题关键词','抖音话题标签'][i]+'</h2><div class="rankline"><span>名称</span><span>作品</span><span>热门</span><span>赞</span><span>收藏</span></div>'+ (list.map((v,j)=>'<button class="rankline" data-kind="'+i+'" data-term="'+esc(v.w)+'"><span><b>'+(j+1)+'</b> '+esc(v.w)+'<small>'+v.authors.size+' 位已知作者'+(v.n===1?' · 单条样本':'')+'</small></span><span>'+v.n+'</span><span>'+v.hot+'</span><strong>'+fmtNum(v.likes)+'</strong><span>'+fmtNum(v.saves)+'</span></button>').join('')||'暂无匹配作品')+'</section>'
  })
- $('ranksSection').innerHTML='<div class="panel"><div class="row"><h2>泡酒热榜 · '+sample.length+' 条样本</h2>'+[1,3,7,30].map(d=>'<button class="pill '+(d===rankDays?'on':'')+'" data-period="'+d+'">'+(d===1?'24小时':d+'天')+'</button>').join('')+'<select class="btn" id="rankSort">'+Object.entries({hot:'热门作品数',n:'作品数量',saves:'总收藏',likes:'总点赞'}).map(([k,v])=>'<option value="'+k+'" '+(rankSort===k?'selected':'')+'>按'+v+'</option>').join('')+'</select></div><div class="desc">按发布时间统计已采集作品，排除已忽略项。品种和关键词按词表匹配标题及标签，话题取自原文。每条作品每词计一次，多种原料可同时上榜。热门沿用看板门槛，赞和收藏只累计已读到的数字。点击行查看作品。</div><small>更新于 '+fmtTime(st.end)+' · 仅反映本库样本，不代表抖音全站搜索量</small></div><div class="rankgrid">'+boards.join('')+'</div>'
+ $('ranksSection').innerHTML='<div class="panel"><div class="row"><h2>泡酒热榜 · '+sample.length+' 条样本</h2>'+[1,3,7,30].map(d=>'<button class="pill '+(d===rankDays?'on':'')+'" data-period="'+d+'">'+(d===1?'24小时':d+'天')+'</button>').join('')+'<select class="btn" id="rankSort">'+Object.entries({hot:'热门作品数',n:'作品数量',saves:'总收藏',likes:'总点赞'}).map(([k,v])=>'<option value="'+k+'" '+(rankSort===k?'selected':'')+'>按'+v+'</option>').join('')+'</select></div>'+lead+'<div class="desc">默认按累计点赞从高到低排列。按发布时间统计已采集作品，排除已忽略项。品种和关键词按词表匹配标题及标签，话题取自原文。每条作品每词计一次，多种原料可同时上榜。热门沿用看板门槛，赞和收藏只累计已读到的数字。点击行查看作品。</div><small>更新于 '+fmtTime(st.end)+' · 仅反映本库样本，不代表抖音全站搜索量</small></div><div class="rankgrid">'+boards.join('')+'</div>'
  $('rankSort').onchange=e=>{rankSort=e.target.value;renderRanks()}
  $('ranksSection').querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{rankDays=+b.dataset.period;renderRanks()})
  $('ranksSection').querySelectorAll('[data-term]').forEach(b=>b.onclick=()=>{
