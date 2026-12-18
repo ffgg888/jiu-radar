@@ -127,6 +127,10 @@ tr.is-seen td{opacity:.65}
 }
 .tabs{flex-wrap:wrap} #peersSection .sub{color:var(--muted);font-size:12px;margin-top:6px}
 .vcard-foot,.vcard-foot>div{flex-wrap:wrap;gap:4px}
+.rankgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;margin:14px 0;align-items:start}
+.rankline{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 11% 11% 16% 16%;align-items:center;text-align:right;font-size:12px;color:var(--muted);padding:10px 0;border:0;background:none;overflow-wrap:anywhere}
+button.rankline{border-top:1px solid var(--border);cursor:pointer;color:var(--text);font-variant-numeric:tabular-nums}
+.rankline>*:first-child{text-align:left}.rankline small{display:block;color:var(--muted);padding:4px 0 0 17px}.rankline strong,.rankline b{color:var(--amber)}button.rankline:hover{background:var(--amber-soft)}
 </style>
 </head>
 <body>
@@ -143,7 +147,7 @@ tr.is-seen td{opacity:.65}
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <div class="tabs">
         <button class="tab active" data-tab="feed">爆款发现</button>
-        <button class="tab" data-tab="peers">重点关注同行<span class="badge" id="peerCount"></span></button><button class="tab" data-tab="insights">数据概览</button>
+        <button class="tab" data-tab="ranks">泡酒热榜</button><button class="tab" data-tab="peers">重点关注同行<span class="badge" id="peerCount"></span></button><button class="tab" data-tab="insights">数据概览</button>
         <button class="tab" data-tab="shortlist">备选选题<span class="badge" id="starCount">0</span></button>
       </div>
       <button class="btn primary" id="collectNow" title="在后台立即触发一次抖音采集并同步到网页">↻ 立即采集</button>
@@ -154,7 +158,7 @@ tr.is-seen td{opacity:.65}
 <div class="wrap">
   <div class="kpis" id="kpis"></div>
 
-  <div id="feedSection">
+  <div id="ranksSection" hidden></div><div id="feedSection"><button class="btn" id="rankClear" hidden></button>
     <div class="toolbar">
       <div class="row" id="signals" style="gap:8px;flex-wrap:wrap"></div>
       <details style="font-size:12px;color:var(--muted);line-height:1.9;margin:8px 0">
@@ -295,6 +299,43 @@ function getTimeSpan() {
   return Number(state.days) * DAY
 }
 
+let rankDays=30,rankSort='hot',rankFilter=null
+function rankTerms(title){
+ const tags=[...new Set(title.match(/#[\p{L}\d_]+/gu)||[])]
+ const kinds='金樱子 五指毛桃 黄精 人参 枸杞 红枣 生姜 海马 海龙 桑葚 青梅 杨梅 山楂 石榴 甘蔗 蜂酒 蛇酒 橄榄 拐枣 荔枝 龙眼 柠檬 百香果 黄芪 鹿茸 杜仲 虫草 党参 蓝莓 桂花 草莓 葡萄 刺梨 猕猴桃 桑黄 灵芝 芭乐 佛手 余甘子 石头果 竹叶青 玫瑰 核桃 黑豆 玛咖 肉苁蓉 锁阳 桑椹'.split(' ').filter(w=>title.includes(w))
+ if(/虎头蜂|胡蜂|马蜂/.test(title))kinds.push('蜂酒')
+ if(title.includes('桂圆'))kinds.push('龙眼')
+ const words='泡酒配方 泡酒方法 泡酒材料 泡酒好材料 泡酒料 自制泡酒 水果泡酒 泡酒用好材料 泡酒教程 泡酒比例 泡酒专用酒 自己泡酒 自制果酒 浸泡酒 纯粮酒 纯粮白酒 高度酒 低度酒 酿酒 微醺 真材实料 潮汕 广东 滋补 口粮酒 果酒 药酒 白酒 配方 做法 比例 搭配 正确做法 基酒 泡多久 怎么泡 泡酒'.split(' ').filter(w=>title.includes(w))
+ for(const term of title.match(/[\u4e00-\u9fa5]{1,5}泡酒/g)||[])if(kinds.some(k=>term.endsWith(k+'泡酒')))words.push(...kinds.filter(k=>term.endsWith(k+'泡酒')).map(k=>k+'泡酒'))
+ return [[...new Set(kinds.map(k=>k==='桑椹'?'桑葚':k))],[...new Set(words)],tags]
+}
+function renderRanks(){
+ const sample=data.rows.filter(r=>!marks[r.id]?.ignored&&r.time<=NOW&&NOW-r.time<=rankDays*DAY)
+ const maps=[new Map(),new Map(),new Map()]
+ for(const r of sample)rankTerms(r.title).forEach((terms,i)=>terms.forEach(w=>{
+ const m=maps[i],v=m.get(w)||{w,n:0,hot:0,likes:0,saves:0,authors:new Set()}
+ v.n++;v.hot+=Number(r.hot);v.likes+=r.likes||0;v.saves+=r.collects||0
+ if(r.author!=='未知')v.authors.add(r.author)
+ m.set(w,v)
+ }))
+ const boards=maps.map((m,i)=>{
+ const list=[...m.values()].sort((a,b)=>b[rankSort]-a[rankSort]||b.n-a.n||b.saves-a.saves||b.likes-a.likes)
+ return '<section class="panel"><h2>'+['泡酒品种与原料','标题关键词','抖音话题标签'][i]+'</h2><div class="rankline"><span>名称</span><span>作品</span><span>热门</span><span>赞</span><span>收藏</span></div>'+ (list.map((v,j)=>'<button class="rankline" data-kind="'+i+'" data-term="'+esc(v.w)+'"><span><b>'+(j+1)+'</b> '+esc(v.w)+'<small>'+v.authors.size+' 位已知作者'+(v.n===1?' · 单条样本':'')+'</small></span><span>'+v.n+'</span><strong>'+v.hot+'</strong><span>'+fmtNum(v.likes)+'</span><span>'+fmtNum(v.saves)+'</span></button>').join('')||'暂无匹配作品')+'</section>'
+ })
+ $('ranksSection').innerHTML='<div class="panel"><div class="row"><h2>泡酒热榜 · '+sample.length+' 条样本</h2>'+[1,3,7,30].map(d=>'<button class="pill '+(d===rankDays?'on':'')+'" data-period="'+d+'">'+(d===1?'24小时':d+'天')+'</button>').join('')+'<select class="btn" id="rankSort">'+Object.entries({hot:'热门作品数',n:'作品数量',saves:'总收藏',likes:'总点赞'}).map(([k,v])=>'<option value="'+k+'" '+(rankSort===k?'selected':'')+'>按'+v+'</option>').join('')+'</select></div><div class="desc">按发布时间统计已采集作品，排除已忽略项。品种和关键词按词表匹配标题及标签，话题取自原文。每条作品每词计一次，多种原料可同时上榜。热门沿用看板门槛，赞和收藏只累计已读到的数字。点击行查看作品。</div><small>更新于 '+fmtTime(st.end)+' · 仅反映本库样本，不代表抖音全站搜索量</small></div><div class="rankgrid">'+boards.join('')+'</div>'
+ $('rankSort').onchange=e=>{rankSort=e.target.value;renderRanks()}
+ $('ranksSection').querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{rankDays=+b.dataset.period;renderRanks()})
+ $('ranksSection').querySelectorAll('[data-term]').forEach(b=>b.onclick=()=>{
+ rankFilter={term:b.dataset.term,kind:+b.dataset.kind}
+ $('query').value='';signal=''
+ for(const k of ['peer','small','onlyHot','hideSeen'])$(k).checked=false
+ $('order').value=rankSort==='saves'?'collects':'likes'
+ switchTab('feed');document.querySelector('#dayPills [data-days="'+rankDays+'"]').click()
+ window.scrollTo(0,0)
+ })
+}
+$('rankClear').onclick=()=>{rankFilter=null;render()}
+
 function getFiltered() {
   const span = getTimeSpan()
   const q = $('query').value.trim().toLowerCase()
@@ -305,6 +346,7 @@ function getFiltered() {
 
   const inTime = data.rows.filter(r => {
     const m = marks[r.id] || {}
+    if(rankFilter&&!rankTerms(r.title)[rankFilter.kind].includes(rankFilter.term))return false
     if (m.ignored) return false
     if (span && NOW - r.time > span) return false
     if (q && !(r.title + ' ' + r.author).toLowerCase().includes(q)) return false
@@ -552,7 +594,10 @@ function renderPeers(){
 }
 function switchTab(tab) {
   $('peersSection').hidden=tab!=='peers'
-  if(tab!=='peers'&&location.hash==='#peers')history.replaceState(null,'',location.pathname)
+  $('ranksSection').hidden=tab!=='ranks'
+  if(tab!=='feed')rankFilter=null
+  if(tab==='ranks')location.hash='ranks'
+  else if(tab!=='peers'&&location.hash)history.replaceState(null,'',location.href.split('#')[0])
   if(tab==='peers')location.hash='peers'
   state.tab = tab
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab))
@@ -562,10 +607,13 @@ function switchTab(tab) {
 }
 
 function render() {
+  $('rankClear').hidden=!rankFilter
+  $('rankClear').textContent=rankFilter?'热榜 · '+rankFilter.term+'  × 清除':''
   const { inTime, filtered } = getFiltered()
   signals(inTime)
   renderKpis(inTime)
-  if (state.tab === 'feed') {
+  if(state.tab==='ranks')renderRanks()
+  else if (state.tab === 'feed') {
     if (!filtered.length) {
       $('listArea').innerHTML = '<div class="empty">当前筛选条件下暂无作品。可以取消「仅达标热门」或放宽时间范围试试。</div>'
     } else {
@@ -654,6 +702,7 @@ collectBtn.onclick = async () => {
 pollCollect()
 $('peerCount').textContent=data.accounts.length
 if(location.hash==='#peers')switchTab('peers')
+if(location.hash==='#ranks')switchTab('ranks')
 render()
 </script>
 </body>
